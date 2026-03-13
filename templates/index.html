@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GitHub Repo Analyzer – Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="dashboard-page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="logo-mark small">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.483 0-.237-.009-.868-.014-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z" fill="currentColor"/></svg>
+        </div>
+        <span class="header-title">GitHub Repo <strong>Analyzer</strong></span>
+      </div>
+      <div class="header-right">
+        <span class="user-badge" id="userBadge">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 10a4 4 0 100-8 4 4 0 000 8zm0 2c-5.333 0-8 2.667-8 4v1h16v-1c0-1.333-2.667-4-8-4z" fill="currentColor"/></svg>
+          <span id="headerUsername">User</span>
+        </span>
+        <button class="btn-logout" onclick="handleLogout()">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M13 3H7a2 2 0 00-2 2v10a2 2 0 002 2h6M17 10l-4-4m4 4l-4 4m4-4H7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Search Section -->
+    <section class="search-section">
+      <div class="section-label">Repository Analysis</div>
+      <h2 class="section-title">Enter a GitHub Repository URL</h2>
+      <p class="section-desc">Paste any public GitHub repo link to instantly retrieve its stats, contributors, and languages.</p>
+
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <span class="search-icon">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3 6a3 3 0 013-3h8a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3V6z" stroke="currentColor" stroke-width="1.6"/><path d="M8 10h4M10 8v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <input
+            type="url"
+            id="repoUrl"
+            placeholder="https://github.com/owner/repository"
+            autocomplete="off"
+          />
+        </div>
+        <button class="btn-analyze" id="analyzeBtn" onclick="analyzeRepo()">
+          <span>Analyze</span>
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div id="dashboard-error" class="error-msg dashboard-error" role="alert"></div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section" id="resultsSection">
+
+      <!-- Repo Overview -->
+      <div class="result-header" id="repoHeader">
+        <div class="repo-identity">
+          <div class="repo-avatar" id="repoAvatar">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.483 0-.237-.009-.868-.014-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z" fill="currentColor"/></svg>
+          </div>
+          <div>
+            <h3 class="repo-name" id="repoName">repository-name</h3>
+            <a class="repo-link" id="repoLink" href="#" target="_blank">View on GitHub ↗</a>
+          </div>
+        </div>
+        <p class="repo-description" id="repoDescription">Repository description will appear here.</p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card" id="starsCard">
+          <div class="stat-icon stars">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 1.5l2.39 4.84 5.35.78-3.87 3.77.91 5.32L10 13.77l-4.78 2.51.91-5.32L2.26 7.12l5.35-.78L10 1.5z" fill="currentColor"/></svg>
+          </div>
+          <div class="stat-value" id="starsCount">–</div>
+          <div class="stat-label">Stars</div>
+        </div>
+
+        <div class="stat-card" id="forksCard">
+          <div class="stat-icon forks">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M5 3a2 2 0 110 4 2 2 0 010-4zm10 0a2 2 0 110 4 2 2 0 010-4zM5 15a2 2 0 110 4 2 2 0 010-4zm0-8v8m10-8v2a5 5 0 01-5 5H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-value" id="forksCount">–</div>
+          <div class="stat-label">Forks</div>
+        </div>
+
+        <div class="stat-card" id="issuesCard">
+          <div class="stat-icon issues">
+            <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M10 6v5M10 14v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-value" id="issuesCount">–</div>
+          <div class="stat-label">Open Issues</div>
+        </div>
+
+        <div class="stat-card" id="watchersCard">
+          <div class="stat-icon watchers">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M2 10s3-7 8-7 8 7 8 7-3 7-8 7-8-7-8-7z" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <div class="stat-value" id="watchersCount">–</div>
+          <div class="stat-label">Watchers</div>
+        </div>
+      </div>
+
+      <!-- Languages + Contributors -->
+      <div class="details-grid">
+
+        <div class="detail-card">
+          <div class="detail-card-header">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M6 5l-4 5 4 5M14 5l4 5-4 5M11 3l-2 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Languages Used
+          </div>
+          <div class="languages-list" id="languagesList">
+            <div class="placeholder-row"></div>
+            <div class="placeholder-row short"></div>
+            <div class="placeholder-row medium"></div>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-card-header">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zm5 11a5 5 0 00-10 0m12-3a3 3 0 00-3-3m3 3v3m0-3h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Top Contributors
+          </div>
+          <div class="contributors-list" id="contributorsList">
+            <div class="placeholder-row"></div>
+            <div class="placeholder-row medium"></div>
+            <div class="placeholder-row short"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p>Fetching repository data…</p>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
